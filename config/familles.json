@@ -1,0 +1,70 @@
+{
+  "_doc": "Mapping configurable produit → famille. Une ligne de commande est classée d'abord par sa catégorie d'article Odoo (champ `categories`, sous-chaînes cherchées dans le chemin complet de la catégorie), sinon par mots-clés dans le libellé du produit (`motsCles`). `daysPerUnit` = jours de pose estimés par unité, pour la courbe de charge. L'ordre des familles fixe aussi l'ordre des couleurs à l'écran.",
+  "familles": [
+    {
+      "id": "fen",
+      "label": "Fenêtres",
+      "color": "#3987e5",
+      "ink": "#ffffff",
+      "daysPerUnit": 0.5,
+      "categories": ["fenetre", "fenêtres", "chassis", "châssis"],
+      "motsCles": ["fenetre", "fenêtre", "porte-fenetre", "porte-fenêtre", "vitrage"]
+    },
+    {
+      "id": "sto",
+      "label": "Stores",
+      "color": "#d95926",
+      "ink": "#ffffff",
+      "daysPerUnit": 0.35,
+      "categories": ["store"],
+      "motsCles": ["store", "lamelles", "toile"]
+    },
+    {
+      "id": "vol",
+      "label": "Volets",
+      "color": "#199e70",
+      "ink": "#08130d",
+      "daysPerUnit": 0.4,
+      "categories": ["volet"],
+      "motsCles": ["volet"]
+    },
+    {
+      "id": "ver",
+      "label": "Vérandas",
+      "color": "#c98500",
+      "ink": "#161005",
+      "daysPerUnit": 10,
+      "categories": ["veranda", "véranda", "jardin d'hiver"],
+      "motsCles": ["veranda", "véranda", "jardin d'hiver"]
+    },
+    {
+      "id": "per",
+      "label": "Pergolas",
+      "color": "#d55181",
+      "ink": "#1c060e",
+      "daysPerUnit": 4,
+      "categories": ["pergola"],
+      "motsCles": ["pergola"]
+    },
+    {
+      "id": "mou",
+      "label": "Moustiquaires",
+      "color": "#008300",
+      "ink": "#ffffff",
+      "daysPerUnit": 0.25,
+      "categories": ["moustiquaire"],
+      "motsCles": ["moustiquaire"]
+    },
+    {
+      "id": "gar",
+      "label": "Portes de garage",
+      "color": "#9085e9",
+      "ink": "#100c2a",
+      "daysPerUnit": 1.5,
+      "categories": ["porte de garage", "garage"],
+      "motsCles": ["porte de garage", "sectionnelle", "porte garage"]
+    }
+  ],
+  "motsClesSav": ["sav", "depannage", "dépannage", "reparation", "réparation", "intervention", "service"],
+  "etapesTerminees": ["terminé", "termine", "done", "annulé", "annule", "cancelled", "fait"]
+}

@@ -1,0 +1,7 @@
+{
+  "_doc": "Capacité de montage, exprimée en jours-équipe par semaine (ex. 5 équipes × 5 jours = 25). `overrides` permet d'ajuster une semaine précise (vacances, jours fériés), clé au format 2026-W44. Si `deduireConges` est vrai et que les congés (hr.leave) sont lisibles via l'API, ils sont déduits automatiquement : jours d'absence ÷ tailleEquipeMoyenne.",
+  "joursParSemaine": 25,
+  "tailleEquipeMoyenne": 2,
+  "deduireConges": true,
+  "overrides": {}
+}

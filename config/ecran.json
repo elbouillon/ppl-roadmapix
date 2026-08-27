@@ -1,0 +1,7 @@
+{
+  "_doc": "Comportement de l'écran du dépôt. defaultView: a (semaine) | b (charge) | c (combinée). idleReturnSeconds: retour automatique à la vue par défaut après inactivité tactile. rotationSeconds: 0 = pas de rotation automatique, sinon bascule a→b→c toutes les N secondes. horizonWeeks: nombre de semaines de la charge à venir.",
+  "defaultView": "a",
+  "idleReturnSeconds": 120,
+  "rotationSeconds": 0,
+  "horizonWeeks": 12
+}

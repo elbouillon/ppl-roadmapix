@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Écran Dépôt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+  /* ── Écran Dépôt — design sombre assumé (écran TV du dépôt) ─────────── */
+  :root {
+    --bg:        #0d0d0d;
+    --surface:   #1a1a19;
+    --surface-2: #232321;
+    --ink:       #ffffff;
+    --ink-2:     #c3c2b7;
+    --ink-3:     #898781;
+    --line:      #2c2c2a;
+    --line-2:    #383835;
+    --good:      #0ca30c;
+    --warn:      #fab219;
+    --serious:   #ec835a;
+    --crit:      #d03b3b;
+    --radius: 12px;
+    --font-ui: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-disp: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 16px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font-family: inherit; cursor: pointer; }
+  button:focus-visible { outline: 2px solid #3987e5; outline-offset: 2px; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  .banner {
+    display: none; align-items: center; gap: 10px;
+    margin: 0; padding: 9px 24px;
+    background: rgba(236, 131, 90, .13);
+    border-bottom: 1px solid rgba(236, 131, 90, .4);
+    color: var(--ink-2); font-size: 14px;
+  }
+  .banner.show { display: flex; }
+  .banner .b-ico { color: var(--serious); font-weight: 700; }
+
+  #stage { max-width: 1720px; margin: 0 auto; padding: 24px 28px 104px; }
+  .view { display: none; }
+  .view.active { display: block; animation: fadein .25s ease; }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .view.active { animation: none; } }
+
+  .tv-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 24px; flex-wrap: wrap; margin-bottom: 18px;
+  }
+  .eyebrow {
+    font-family: var(--font-disp); font-weight: 600; font-size: 14px;
+    letter-spacing: .18em; text-transform: uppercase; color: var(--ink-3);
+    margin: 0 0 2px;
+  }
+  .tv-title {
+    font-family: var(--font-disp); font-weight: 700;
+    font-size: clamp(34px, 3.6vw, 54px); line-height: 1.02;
+    margin: 0; text-wrap: balance;
+  }
+  .tv-sub { margin: 6px 0 0; font-size: clamp(14px, 1.2vw, 17px); color: var(--ink-2); }
+  .cap-chip {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 10px;
+    border: 1px solid var(--line-2); border-radius: 8px; padding: 5px 11px;
+    font-size: 14px; color: var(--ink-2);
+  }
+  .cap-chip .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .cap-chip b { color: var(--ink); font-weight: 600; }
+  .tv-meta { text-align: right; flex-shrink: 0; }
+  .clock {
+    font-family: var(--font-disp); font-weight: 700;
+    font-size: clamp(30px, 2.6vw, 42px); line-height: 1;
+  }
+  .today-date { font-size: 14.5px; color: var(--ink-2); margin-top: 3px; }
+  .sync {
+    display: inline-flex; align-items: center; gap: 7px; margin-top: 8px;
+    font-size: 12.5px; color: var(--ink-3);
+  }
+  .sync .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--good); }
+  .sync.demo .dot { background: var(--warn); }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+
+  /* ── Gantt semaine ──────────────────────────────────────────────────── */
+  .gantt-card { padding: 16px 16px 14px; overflow-x: auto; }
+  .gantt { display: grid; column-gap: 8px; row-gap: 9px; min-width: 920px; }
+  .gantt.full    { grid-template-columns: 216px repeat(5, 1fr); }
+  .gantt.compact { grid-template-columns: 168px repeat(5, 1fr); min-width: 660px; }
+
+  .g-corner { align-self: end; padding-bottom: 8px; }
+  .g-day { align-self: end; padding-bottom: 6px; text-align: center; }
+  .g-day .d-name {
+    font-family: var(--font-disp); font-weight: 600; font-size: 14px;
+    letter-spacing: .14em; color: var(--ink-3);
+  }
+  .g-day .d-num {
+    font-family: var(--font-disp); font-weight: 700; font-size: 21px;
+    color: var(--ink-2); margin-left: 5px;
+  }
+  .g-day .today-tag {
+    display: block; margin: 3px auto 0; width: max-content;
+    background: var(--ink); color: var(--bg);
+    font-family: var(--font-disp); font-weight: 700; font-size: 11px;
+    letter-spacing: .12em; padding: 1.5px 7px; border-radius: 4px;
+  }
+  .g-day.today .d-name, .g-day.today .d-num { color: var(--ink); }
+  .compact .g-day .d-num { font-size: 17px; }
+  .compact .g-day .today-tag { font-size: 10px; }
+
+  .g-team { display: flex; flex-direction: column; justify-content: center; padding-right: 10px; min-width: 0; }
+  .g-team .t-tag {
+    font-family: var(--font-disp); font-weight: 600; font-size: 12px;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3);
+  }
+  .g-team .t-name { font-weight: 600; font-size: 15.5px; line-height: 1.2; margin-top: 1px; }
+  .g-team .t-role { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+  .compact .g-team .t-name { font-size: 14px; }
+  .compact .g-team .t-role { display: none; }
+
+  .g-slot { background: rgba(255,255,255,.025); border-radius: 8px; }
+  .g-slot.today { background: rgba(255,255,255,.06); }
+
+  .g-bar {
+    z-index: 1; min-width: 0;
+    display: flex; flex-direction: column; justify-content: center;
+    margin: 3px 0; padding: 6px 11px; border-radius: 8px;
+  }
+  .g-bar .b-title {
+    font-weight: 600; font-size: 14.5px; line-height: 1.22;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .g-bar .b-sub {
+    font-size: 12px; opacity: .82; line-height: 1.2; margin-top: 1px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .compact .g-bar { padding: 4px 9px; border-radius: 7px; }
+  .compact .g-bar .b-title { font-size: 12.5px; }
+  .compact .g-bar .b-sub { display: none; }
+
+  .g-bar.off {
+    background: repeating-linear-gradient(45deg, transparent 0 7px, rgba(255,255,255,.035) 7px 14px);
+    border: 1.5px dashed var(--line-2); color: var(--ink-3);
+    align-items: center; justify-content: center;
+  }
+  .g-bar.off .b-title { font-weight: 500; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 14px 4px 0; margin-top: 4px; }
+  .legend .l-item { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink-2); }
+  .legend .l-swatch { width: 11px; height: 11px; border-radius: 3.5px; flex-shrink: 0; }
+  .legend .l-swatch.off-key { background: none; border: 1.5px dashed var(--line-2); }
+
+  /* ── Charge à venir ─────────────────────────────────────────────────── */
+  .section-label {
+    font-family: var(--font-disp); font-weight: 600; font-size: 14px;
+    letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3);
+    margin: 0 0 10px;
+  }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(152px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px 10px; min-width: 0; }
+  .tile .t-label { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink-2); white-space: nowrap; overflow: hidden; }
+  .tile .t-label .l-swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+  .tile .t-value { font-size: clamp(28px, 2.2vw, 36px); font-weight: 600; line-height: 1.1; margin-top: 4px; }
+  .tile .t-days { font-size: 12.5px; color: var(--ink-3); margin: 1px 0 7px; }
+  .tile svg { display: block; width: 100%; height: 22px; }
+
+  .b-grid { display: grid; grid-template-columns: 2.1fr 1fr; gap: 14px; align-items: stretch; }
+  .chart-card { padding: 18px 20px 12px; position: relative; min-width: 0; }
+  .chart-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 6px; }
+  .chart-title { font-family: var(--font-disp); font-weight: 600; font-size: 19px; letter-spacing: .04em; margin: 0; }
+  .chart-sub { font-size: 13px; color: var(--ink-3); margin: 2px 0 0; }
+  .chart-note { font-size: 12.5px; color: var(--ink-3); margin: 6px 2px 2px; }
+  .chart-note .b-ico { color: var(--warn); font-weight: 700; }
+  .seg-toggle { display: inline-flex; border: 1px solid var(--line-2); border-radius: 8px; overflow: hidden; }
+  .seg-toggle button {
+    border: 0; background: none; color: var(--ink-3);
+    font-size: 14px; font-weight: 500; padding: 9px 16px; min-height: 44px;
+  }
+  .seg-toggle button + button { border-left: 1px solid var(--line-2); }
+  .seg-toggle button[aria-pressed="true"] { background: rgba(255,255,255,.1); color: var(--ink); font-weight: 600; }
+  .chart-card svg, .mini-chart svg { display: block; width: 100%; height: auto; }
+  .chart-card svg text, .mini-chart svg text { font-family: var(--font-ui); }
+  .seg { transition: filter .12s ease; }
+  .seg:hover { filter: brightness(1.22); }
+  .viz-tooltip {
+    position: absolute; z-index: 20; pointer-events: none; display: none;
+    background: var(--surface-2); border: 1px solid var(--line-2); border-radius: 8px;
+    padding: 8px 11px; font-size: 13px; line-height: 1.45; color: var(--ink-2);
+    box-shadow: 0 6px 20px rgba(0,0,0,.45); max-width: 250px;
+  }
+  .viz-tooltip b { color: var(--ink); font-weight: 600; }
+  .viz-tooltip .tt-muted { color: var(--ink-3); font-size: 12.5px; }
+
+  .next-card { padding: 18px 20px 8px; min-width: 0; }
+  .next-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); min-width: 0; }
+  .next-row:first-of-type { border-top: 0; }
+  .next-week {
+    flex-shrink: 0; font-family: var(--font-disp); font-weight: 700; font-size: 14px;
+    letter-spacing: .05em; background: rgba(255,255,255,.08); border-radius: 6px;
+    padding: 3px 8px; min-width: 44px; text-align: center;
+  }
+  .next-main { min-width: 0; flex: 1; }
+  .next-title { display: block; font-weight: 600; font-size: 14.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .next-qty { display: block; font-size: 13px; color: var(--ink-2); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .next-dots { display: flex; gap: 4px; flex-shrink: 0; }
+  .next-dots span { width: 9px; height: 9px; border-radius: 3px; }
+
+  /* ── Vue combinée ───────────────────────────────────────────────────── */
+  .c-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; align-items: start; }
+  .c-right { display: grid; gap: 14px; }
+  .mini-chart { padding: 16px 18px 10px; position: relative; }
+  .counts-card { padding: 14px 18px 6px; }
+  .count-row { display: flex; align-items: center; gap: 10px; padding: 8.5px 0; border-top: 1px solid var(--line); }
+  .count-row:first-of-type { border-top: 0; }
+  .count-row .l-swatch { width: 11px; height: 11px; border-radius: 3.5px; flex-shrink: 0; }
+  .count-row .c-label { font-size: 14px; color: var(--ink-2); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .count-row .c-units { font-family: var(--font-disp); font-weight: 700; font-size: 20px; line-height: 1; }
+  .count-row .c-unit-lbl { font-size: 12px; color: var(--ink-3); width: 66px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* ── Navigation tactile (kiosque) ───────────────────────────────────── */
+  .touch-nav {
+    position: fixed; right: 18px; bottom: 18px; z-index: 60;
+    display: flex; gap: 8px; padding: 8px;
+    background: rgba(20, 20, 19, .94);
+    border: 1px solid var(--line-2); border-radius: 16px;
+    backdrop-filter: blur(6px);
+  }
+  .touch-nav button {
+    min-height: 52px; min-width: 104px; padding: 8px 16px;
+    border: 1px solid transparent; border-radius: 10px;
+    background: none; color: var(--ink-3);
+    font-size: 15px; font-weight: 500;
+  }
+  .touch-nav button[aria-selected="true"] {
+    background: rgba(255,255,255,.1); border-color: var(--line-2);
+    color: var(--ink); font-weight: 600;
+  }
+
+  @media (max-width: 1120px) {
+    .b-grid, .c-grid { grid-template-columns: 1fr; }
+    #stage { padding: 20px 16px 104px; }
+  }
+  @media (max-width: 640px) {
+    .tv-meta { display: none; }
+    .touch-nav button { min-width: 72px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="banner" id="banner" role="status"><span class="b-ico">▲</span><span id="banner-text"></span></div>
+
+<main id="stage">
+
+  <!-- ═══ Vue A · Semaine en cours ═══ -->
+  <section class="view active" id="view-a">
+    <div class="tv-head">
+      <div>
+        <p class="eyebrow">Planning de pose · lecture seule depuis Odoo</p>
+        <h1 class="tv-title" id="a-title">Semaine —</h1>
+        <p class="tv-sub" id="a-sub"></p>
+        <div class="cap-chip" id="a-cap"></div>
+      </div>
+      <div class="tv-meta">
+        <div class="clock js-clock">–:–</div>
+        <div class="today-date js-date"></div>
+        <div class="sync js-sync"><span class="dot"></span><span class="js-sync-text">…</span></div>
+      </div>
+    </div>
+    <div class="card gantt-card"><div class="gantt full" id="gantt-a"></div></div>
+    <div class="legend" id="legend-a"></div>
+  </section>
+
+  <!-- ═══ Vue B · Charge à venir ═══ -->
+  <section class="view" id="view-b">
+    <div class="tv-head">
+      <div>
+        <p class="eyebrow">Chantiers signés, à poser · commandes Odoo</p>
+        <h1 class="tv-title">Charge à venir</h1>
+        <p class="tv-sub" id="b-sub"></p>
+      </div>
+      <div class="tv-meta">
+        <div class="clock js-clock">–:–</div>
+        <div class="today-date js-date"></div>
+        <div class="sync js-sync"><span class="dot"></span><span class="js-sync-text">…</span></div>
+      </div>
+    </div>
+
+    <p class="section-label" id="b-tiles-label">À poser sur les prochaines semaines</p>
+    <div class="tiles" id="tiles-b"></div>
+
+    <div class="b-grid">
+      <div class="card chart-card">
+        <div class="chart-head">
+          <div>
+            <h2 class="chart-title">Charge par semaine</h2>
+            <p class="chart-sub" id="chart-b-sub"></p>
+          </div>
+          <div class="seg-toggle" role="group" aria-label="Unité de mesure">
+            <button id="mode-days" aria-pressed="true">Jours de pose</button>
+            <button id="mode-units" aria-pressed="false">Unités</button>
+          </div>
+        </div>
+        <div id="chart-b"></div>
+        <p class="chart-note" id="chart-b-note" hidden><span class="b-ico">!</span> <span></span></p>
+        <div class="viz-tooltip" id="tt-b" aria-hidden="true"></div>
+      </div>
+
+      <div class="card next-card">
+        <h2 class="chart-title" style="margin-bottom:4px;">Prochains chantiers marquants</h2>
+        <div id="next-b"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ Vue C · Combinée ═══ -->
+  <section class="view" id="view-c">
+    <div class="tv-head">
+      <div>
+        <p class="eyebrow">Vue d’ensemble du dépôt</p>
+        <h1 class="tv-title" id="c-title">Semaine — &amp; la suite</h1>
+        <p class="tv-sub">À gauche : qui fait quoi cette semaine · à droite : ce qui arrive</p>
+      </div>
+      <div class="tv-meta">
+        <div class="clock js-clock">–:–</div>
+        <div class="today-date js-date"></div>
+        <div class="sync js-sync"><span class="dot"></span><span class="js-sync-text">…</span></div>
+      </div>
+    </div>
+
+    <div class="c-grid">
+      <div class="card gantt-card"><div class="gantt compact" id="gantt-c"></div></div>
+      <div class="c-right">
+        <div class="card mini-chart">
+          <h2 class="chart-title">Charge — prochaines semaines</h2>
+          <p class="chart-sub" id="chart-c-sub" style="margin:2px 0 4px;"></p>
+          <div id="chart-c"></div>
+          <div class="viz-tooltip" id="tt-c" aria-hidden="true"></div>
+        </div>
+        <div class="card counts-card" id="counts-c"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="touch-nav" aria-label="Choix de la vue">
+  <button data-view="a" aria-selected="true">Semaine</button>
+  <button data-view="b" aria-selected="false">Charge</button>
+  <button data-view="c" aria-selected="false">Ensemble</button>
+</nav>
+
+<script>
+'use strict';
+
+/* ── Données de démonstration (copie de server/demo.js — garder en phase) ── */
+const DEMO = {
+  families: [
+    { id: 'fen', label: 'Fenêtres', color: '#3987e5', ink: '#ffffff', daysPerUnit: 0.5 },
+    { id: 'sto', label: 'Stores', color: '#d95926', ink: '#ffffff', daysPerUnit: 0.35 },
+    { id: 'vol', label: 'Volets', color: '#199e70', ink: '#08130d', daysPerUnit: 0.4 },
+    { id: 'ver', label: 'Vérandas', color: '#c98500', ink: '#161005', daysPerUnit: 10 },
+    { id: 'per', label: 'Pergolas', color: '#d55181', ink: '#1c060e', daysPerUnit: 4 },
+    { id: 'mou', label: 'Moustiquaires', color: '#008300', ink: '#ffffff', daysPerUnit: 0.25 },
+    { id: 'gar', label: 'Portes de garage', color: '#9085e9', ink: '#100c2a', daysPerUnit: 1.5 },
+  ],
+  week: {
+    iso: 35,
+    label: 'lundi 24 – vendredi 28 août',
+    days: [
+      { lab: 'LUN', n: 24, today: false }, { lab: 'MAR', n: 25, today: false },
+      { lab: 'MER', n: 26, today: false }, { lab: 'JEU', n: 27, today: true },
+      { lab: 'VEN', n: 28, today: false },
+    ],
+    rows: [
+      { tag: 'Équipe', name: 'Miguel & Dario', role: 'Pose fenêtres', bars: [
+        { d: 0, len: 3, fam: 'fen', kind: 'job', t: 'Villa Rochat — Yverdon-les-Bains', q: '12 fenêtres PVC' },
+        { d: 3, len: 2, fam: 'fen', kind: 'job', t: 'PPE Les Vergers — Payerne', q: '8 fenêtres alu' }] },
+      { tag: 'Équipe', name: 'Thierry & João', role: 'Stores & toiles', bars: [
+        { d: 0, len: 1, fam: 'sav', kind: 'sav', t: 'SAV — 3 interventions', q: 'Grandson · Orbe' },
+        { d: 1, len: 3, fam: 'sto', kind: 'job', t: 'PPE Bellevue — Neuchâtel', q: '14 stores à lamelles' },
+        { d: 4, len: 1, fam: 'sto', kind: 'job', t: 'Rés. du Coteau — Boudry', q: '4 stores toile' }] },
+      { tag: 'Équipe', name: 'Nicolas & Pedro', role: 'Vérandas & pergolas', bars: [
+        { d: 0, len: 5, fam: 'ver', kind: 'job', t: 'Véranda Dubois — Estavayer-le-Lac', q: '24 m² · semaine complète' }] },
+      { tag: 'Équipe', name: 'Stéphane & Rui', role: 'Volets & moustiquaires', bars: [
+        { d: 0, len: 2, fam: 'vol', kind: 'job', t: 'Villa Mermoud — Orbe', q: '10 volets alu' },
+        { d: 2, len: 1, fam: 'sav', kind: 'sav', t: 'SAV — dépannages', q: '3 interventions' },
+        { d: 3, len: 2, fam: 'per', kind: 'job', t: 'Pergola Favre — Cheseaux-Noréaz', q: 'bioclimatique 4 × 6 m' }] },
+      { tag: 'Équipe', name: 'Karim & Hugo', role: 'Pose mixte', bars: [
+        { d: 0, len: 2, fam: 'off', kind: 'off', t: 'Vacances', q: '' },
+        { d: 2, len: 3, fam: 'vol', kind: 'job', t: 'Villa Kaufmann — Le Landeron', q: '8 volets + 6 moustiquaires' }] },
+      { tag: 'Atelier', name: 'Frédéric', role: 'Préparation & SAV', bars: [
+        { d: 0, len: 2, fam: 'sav', kind: 'sav', t: 'Préparation chantiers S36', q: 'vitrages + quincaillerie' },
+        { d: 2, len: 1, fam: 'mou', kind: 'job', t: 'Confection moustiquaires', q: 'atelier · 12 cadres' },
+        { d: 3, len: 2, fam: 'sav', kind: 'sav', t: 'Réceptions fournisseurs', q: '+ SAV comptoir' }] },
+    ],
+    capacityDays: 23,
+    poseDays: 22,
+    savDays: 8,
+  },
+  load: {
+    weeks: [
+      { s: 36, label: '31 août – 4 sept.', month: null },
+      { s: 37, label: '7 – 11 sept.', month: 'SEPT.' },
+      { s: 38, label: '14 – 18 sept.', month: null },
+      { s: 39, label: '21 – 25 sept.', month: null },
+      { s: 40, label: '28 sept. – 2 oct.', month: null },
+      { s: 41, label: '5 – 9 oct.', month: 'OCT.' },
+      { s: 42, label: '12 – 16 oct.', month: null },
+      { s: 43, label: '19 – 23 oct.', month: null },
+      { s: 44, label: '26 – 30 oct.', month: null },
+      { s: 45, label: '2 – 6 nov.', month: 'NOV.' },
+      { s: 46, label: '9 – 13 nov.', month: null },
+      { s: 47, label: '16 – 20 nov.', month: null },
+    ],
+    unitsByFam: {
+      fen: [18, 12, 16, 8, 4, 0, 6, 20, 22, 14, 10, 6],
+      sto: [8, 14, 10, 6, 4, 3, 2, 12, 6, 16, 8, 4],
+      vol: [6, 8, 4, 5, 0, 2, 0, 10, 0, 6, 4, 0],
+      ver: [0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+      per: [1, 0, 2, 1, 0, 0, 0, 0, 0, 2, 0, 0],
+      mou: [5, 4, 0, 6, 3, 0, 4, 6, 0, 0, 8, 3],
+      gar: [1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 2],
+    },
+    capacity: [24, 24, 24, 24, 24, 24, 24, 24, 20, 20, 24, 24],
+    next: [
+      { s: 'S36', t: 'Immeuble Le Castel — Yverdon-les-Bains', q: '24 fenêtres · 12 stores', fams: ['fen', 'sto'] },
+      { s: 'S37', t: 'Villa Berset — Avenches', q: '1 véranda (18 m²)', fams: ['ver'] },
+      { s: 'S38', t: 'PPE Champ-Pittet — Cheseaux', q: '2 pergolas · 10 stores', fams: ['per', 'sto'] },
+      { s: 'S43', t: 'EMS Les Jardins — Moudon', q: '20 fenêtres · 20 volets', fams: ['fen', 'vol'] },
+      { s: 'S44', t: 'Villa Nguyen — Grandson', q: '1 véranda (30 m²)', fams: ['ver'] },
+      { s: 'S45', t: 'Halle Rossier SA — Payerne', q: '2 portes de garage', fams: ['gar'] },
+    ],
+    unplanned: { note: '3 commandes sans date de pose', byFam: { fen: 9, sto: 6, vol: 0, ver: 0, per: 1, mou: 4, gar: 0 } },
+  },
+};
+
+const EXTRA = {
+  sav: { id: 'sav', label: 'SAV / divers', color: '#444440', ink: '#e8e7e0' },
+  off: { id: 'off', label: 'Absence', color: 'transparent', ink: '#898781' },
+};
+
+/* ── État global ── */
+let DATA = null;
+let famById = new Map();
+let chartMode = 'days';
+let currentView = 'a';
+let fetchFails = 0;
+
+const $ = (sel) => document.querySelector(sel);
+const el = (tag, cls, html) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (html !== undefined) n.innerHTML = html;
+  return n;
+};
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (v) => (Math.round(v * 10) / 10).toLocaleString('fr-CH');
+const units = (id) => DATA.load.unitsByFam[id] || [];
+const famTotal = (id) => units(id).reduce((a, b) => a + b, 0);
+const famDays = (f) => famTotal(f.id) * (f.daysPerUnit || 0);
+const weekTotal = (i, mode) => DATA.families.reduce((s, f) =>
+  s + (mode === 'days' ? (units(f.id)[i] || 0) * (f.daysPerUnit || 0) : (units(f.id)[i] || 0)), 0);
+
+/* ── Gantt (vues A et C) ── */
+function renderGantt(host, compact) {
+  const { days, rows } = DATA.week;
+  host.innerHTML = '';
+  host.style.gridTemplateRows = `52px repeat(${rows.length}, ${compact ? 58 : 78}px)`;
+  host.appendChild(el('div', 'g-corner', '<span class="eyebrow" style="letter-spacing:.14em;">Équipes</span>'));
+  days.forEach((d, i) => {
+    const c = el('div', 'g-day' + (d.today ? ' today' : ''),
+      `<span class="d-name">${esc(d.lab)}</span><span class="d-num">${d.n}</span>` +
+      (d.today ? '<span class="today-tag">AUJOURD’HUI</span>' : ''));
+    c.style.gridColumn = String(i + 2);
+    c.style.gridRow = '1';
+    host.appendChild(c);
+  });
+  rows.forEach((row, r) => {
+    const gr = r + 2;
+    const t = el('div', 'g-team',
+      `<span class="t-tag">${esc(row.tag || '')}</span><span class="t-name">${esc(row.name)}</span>` +
+      (row.role ? `<span class="t-role">${esc(row.role)}</span>` : ''));
+    t.style.gridRow = String(gr);
+    t.style.gridColumn = '1';
+    host.appendChild(t);
+    for (let d = 0; d < 5; d++) {
+      const s = el('div', 'g-slot' + (days[d].today ? ' today' : ''));
+      s.style.gridColumn = String(d + 2);
+      s.style.gridRow = String(gr);
+      host.appendChild(s);
+    }
+    row.bars.forEach((b) => {
+      const off = b.kind === 'off';
+      const fam = famById.get(b.fam) || EXTRA.sav;
+      const bar = el('div', 'g-bar' + (off ? ' off' : ''),
+        `<span class="b-title">${esc(b.t)}</span>` + (b.q && !compact ? `<span class="b-sub">${esc(b.q)}</span>` : ''));
+      bar.style.gridColumn = `${b.d + 2} / span ${b.len}`;
+      bar.style.gridRow = String(gr);
+      if (!off) { bar.style.background = fam.color; bar.style.color = fam.ink; }
+      bar.title = b.t + (b.q ? ' — ' + b.q : '');
+      host.appendChild(bar);
+    });
+  });
+}
+
+function renderLegend(host) {
+  host.innerHTML = '';
+  DATA.families.concat([EXTRA.sav]).forEach((f) => {
+    host.appendChild(el('span', 'l-item',
+      `<span class="l-swatch" style="background:${f.color}"></span>${esc(f.label)}`));
+  });
+  host.appendChild(el('span', 'l-item', '<span class="l-swatch off-key"></span>Absence / vacances'));
+}
+
+/* ── Graphique de charge empilé + capacité ── */
+function renderChart(hostSel, ttSel, { mode, mini }) {
+  const host = $(hostSel), tt = $(ttSel);
+  const D = DATA.load, N = D.weeks.length;
+  const cap = mode === 'days' && Array.isArray(D.capacity) && D.capacity.length === N ? D.capacity : null;
+  const totals = [...Array(N)].map((_, i) => weekTotal(i, mode));
+
+  const W_ = mini ? 560 : 980, H_ = mini ? 252 : 372;
+  const L = mini ? 34 : 44, R = mini ? 10 : 14, T = mini ? 24 : 48, B = mini ? 40 : 46;
+  const plotH = H_ - T - B, base = H_ - B;
+  const band = (W_ - L - R) / N;
+  const barW = Math.min(mini ? 22 : 30, band * .5);
+
+  const maxV = Math.max(1, ...totals, ...(cap || [0]));
+  const step = maxV <= 12 ? 2 : maxV <= 30 ? 5 : 10;
+  const top = Math.max(step, Math.ceil((maxV * 1.04) / step) * step);
+  const k = plotH / top;
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W_} ${H_}`);
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', mode === 'days'
+    ? 'Jours de pose par semaine et par famille, comparés à la capacité'
+    : 'Unités à poser par semaine et par famille');
+  const add = (name, attrs, text) => {
+    const n = document.createElementNS(NS, name);
+    for (const a in attrs) n.setAttribute(a, attrs[a]);
+    if (text !== undefined) n.textContent = text;
+    svg.appendChild(n);
+    return n;
+  };
+
+  for (let v = 0; v <= top; v += step) {
+    const y = base - v * k;
+    if (v > 0) add('line', { x1: L, x2: W_ - R, y1: y, y2: y, stroke: '#2c2c2a', 'stroke-width': 1 });
+    add('text', { x: L - 7, y: y + 4, 'text-anchor': 'end', 'font-size': mini ? 11 : 12, fill: '#898781' }, String(v));
+  }
+  add('line', { x1: L, x2: W_ - R, y1: base, y2: base, stroke: '#383835', 'stroke-width': 1 });
+
+  D.weeks.forEach((w, i) => {
+    const cx = L + band * i + band / 2, x = cx - barW / 2;
+    const stack = DATA.families
+      .map((f) => ({ f, v: mode === 'days' ? (units(f.id)[i] || 0) * (f.daysPerUnit || 0) : (units(f.id)[i] || 0) }))
+      .filter((s) => s.v > 0);
+    let cum = 0;
+    stack.forEach((s, j) => {
+      const h = s.v * k;
+      const yTop = base - cum - h;
+      const isTop = j === stack.length - 1, isBot = j === 0;
+      const iT = isTop ? 0 : 1, iB = isBot ? 0 : 1;      /* écart 2px entre segments, via retraits */
+      const hD = Math.max(1.8, h - iT - iB);
+      let node;
+      if (isTop) {
+        const rr = Math.min(4, hD / 2, barW / 2);
+        const y0 = yTop + iT;
+        node = add('path', {
+          d: `M ${x} ${y0 + rr} a ${rr} ${rr} 0 0 1 ${rr} ${-rr} h ${barW - 2 * rr} ` +
+             `a ${rr} ${rr} 0 0 1 ${rr} ${rr} v ${hD - rr} h ${-barW} z`,
+          fill: s.f.color });
+      } else {
+        node = add('rect', { x, y: yTop + iT, width: barW, height: hD, fill: s.f.color });
+      }
+      node.setAttribute('class', 'seg');
+      node.addEventListener('mousemove', (e) => {
+        const r = host.closest('.chart-card, .mini-chart').getBoundingClientRect();
+        tt.style.display = 'block';
+        tt.innerHTML = `<b>${esc(s.f.label)}</b> — ${fmt(s.v)} ${mode === 'days' ? 'j' : 'unités'}<br>` +
+          `S${w.s} · ${esc(w.label)}<br>` +
+          `<span class="tt-muted">Total : ${fmt(totals[i])} ${mode === 'days' ? 'j' : 'unités'}` +
+          (cap ? ` · capacité ${fmt(cap[i])} j` : '') + `</span>`;
+        tt.style.left = Math.min(e.clientX - r.left + 16, r.width - 230) + 'px';
+        tt.style.top = (e.clientY - r.top + 14) + 'px';
+      });
+      node.addEventListener('mouseleave', () => { tt.style.display = 'none'; });
+      cum += h;
+    });
+
+    add('text', { x: cx, y: base + (mini ? 17 : 20), 'text-anchor': 'middle',
+      'font-family': "'Barlow Condensed', sans-serif", 'font-weight': 600,
+      'font-size': mini ? 12 : 13.5, fill: '#c3c2b7' }, 'S' + w.s);
+    if (w.month) add('text', { x: cx - barW / 2, y: base + (mini ? 32 : 38), 'text-anchor': 'start',
+      'font-family': "'Barlow Condensed', sans-serif", 'font-weight': 600, 'letter-spacing': '.1em',
+      'font-size': mini ? 10 : 11, fill: '#898781' }, w.month);
+
+    if (cap && totals[i] > cap[i] + 0.05) {
+      add('text', { x: cx, y: base - totals[i] * k - 8, 'text-anchor': 'middle',
+        'font-size': mini ? 10.5 : 11.5, 'font-weight': 600, fill: '#ec835a' },
+        `▲ +${fmt(totals[i] - cap[i])} j`);
+    }
+  });
+
+  /* ligne de capacité en escalier (elle varie selon congés / semaines réduites) */
+  if (cap) {
+    let d = '';
+    cap.forEach((c, i) => {
+      const y = base - c * k;
+      const x0 = L + band * i, x1 = L + band * (i + 1);
+      d += (i === 0 ? `M ${x0} ${y}` : ` L ${x0} ${y}`) + ` L ${x1} ${y}`;
+    });
+    add('path', { d, fill: 'none', stroke: '#b8b7ac', 'stroke-width': 1.5, 'stroke-dasharray': '6 5' });
+    add('text', { x: W_ - R, y: base - cap[N - 1] * k - 6, 'text-anchor': 'end',
+      'font-size': mini ? 11 : 12.5, fill: '#c3c2b7' },
+      mini ? 'capacité' : 'capacité de montage (j / sem)');
+  }
+
+  /* période calme : plus longue série de semaines sous 40 % de la capacité */
+  const calm = cap && !mini ? calmRun(totals, cap) : null;
+  if (calm) {
+    const x1 = L + band * calm[0] + band / 2 - barW / 2 - 8;
+    const x2 = L + band * calm[1] + band / 2 + barW / 2 + 8;
+    const ya = T - 14;
+    add('line', { x1, x2, y1: ya, y2: ya, stroke: '#898781', 'stroke-width': 1 });
+    add('line', { x1, x2: x1, y1: ya, y2: ya + 6, stroke: '#898781', 'stroke-width': 1 });
+    add('line', { x1: x2, x2, y1: ya, y2: ya + 6, stroke: '#898781', 'stroke-width': 1 });
+    add('text', { x: (x1 + x2) / 2, y: ya - 7, 'text-anchor': 'middle',
+      'font-family': "'Barlow Condensed', sans-serif", 'font-weight': 600, 'letter-spacing': '.14em',
+      'font-size': 12.5, fill: '#c3c2b7' }, 'PÉRIODE CALME');
+  }
+
+  host.innerHTML = '';
+  host.appendChild(svg);
+}
+
+function calmRun(totals, cap) {
+  let best = null, start = null;
+  for (let i = 0; i <= totals.length; i++) {
+    const calm = i < totals.length && cap[i] > 0 && totals[i] <= 0.4 * cap[i];
+    if (calm && start === null) start = i;
+    if (!calm && start !== null) {
+      if (i - start >= 2 && (!best || i - start > best[1] - best[0] + 1)) best = [start, i - 1];
+      start = null;
+    }
+  }
+  return best;
+}
+
+function overloadedWeeks() {
+  const cap = DATA.load.capacity || [];
+  return DATA.load.weeks.map((w, i) => ({ w, i }))
+    .filter(({ i }) => cap[i] !== undefined && weekTotal(i, 'days') > cap[i] + 0.05);
+}
+
+function chartSummary(mode) {
+  if (mode !== 'days') return 'Unités posées par semaine, par famille de produits';
+  const over = overloadedWeeks();
+  const parts = [over.length
+    ? `${over.length} semaine${over.length > 1 ? 's' : ''} en surcharge (${over.map(({ w }) => 'S' + w.s).join(', ')})`
+    : 'aucune semaine en surcharge'];
+  const calm = calmRun(DATA.load.weeks.map((_, i) => weekTotal(i, 'days')), DATA.load.capacity || []);
+  if (calm) parts.push(`période calme S${DATA.load.weeks[calm[0]].s} → S${DATA.load.weeks[calm[1]].s}`);
+  return 'Jours de pose estimés vs capacité de montage · ' + parts.join(' · ');
+}
+
+/* ── Tuiles, listes, table accessible ── */
+function renderTiles(host) {
+  host.innerHTML = '';
+  DATA.families.forEach((f) => {
+    const u = units(f.id);
+    const max = Math.max(...u, 1);
+    const bars = u.map((v, i) => {
+      const h = v === 0 ? 1.5 : Math.max(2, (v / max) * 22);
+      return `<rect x="${i * (120 / u.length)}" y="${22 - h}" width="${120 / u.length - 3}" height="${h}" rx="1.5" fill="rgba(255,255,255,.16)"/>`;
+    }).join('');
+    host.appendChild(el('div', 'tile',
+      `<div class="t-label"><span class="l-swatch" style="background:${f.color}"></span>${esc(f.label)}</div>` +
+      `<div class="t-value">${fmt(famTotal(f.id))}</div>` +
+      `<div class="t-days">≈ ${fmt(Math.round(famDays(f)))} j de pose</div>` +
+      `<svg viewBox="0 0 120 22" preserveAspectRatio="none" aria-hidden="true">${bars}</svg>`));
+  });
+}
+
+function renderNext(host) {
+  host.innerHTML = '';
+  if (!DATA.load.next.length) {
+    host.appendChild(el('p', 'chart-sub', 'Aucun chantier planifié sur l’horizon.'));
+    return;
+  }
+  DATA.load.next.forEach((n) => {
+    const dots = (n.fams || []).map((id) => {
+      const f = famById.get(id);
+      return f ? `<span style="background:${f.color}" title="${esc(f.label)}"></span>` : '';
+    }).join('');
+    host.appendChild(el('div', 'next-row',
+      `<span class="next-week">${esc(n.s)}</span>` +
+      `<span class="next-main"><span class="next-title">${esc(n.t)}</span><span class="next-qty">${esc(n.q)}</span></span>` +
+      `<span class="next-dots">${dots}</span>`));
+  });
+}
+
+function renderCounts(host) {
+  host.innerHTML = `<p class="section-label" style="margin:2px 0 6px;">À poser · ${DATA.load.weeks.length} semaines</p>`;
+  DATA.families.forEach((f) => {
+    host.appendChild(el('div', 'count-row',
+      `<span class="l-swatch" style="background:${f.color}"></span>` +
+      `<span class="c-label">${esc(f.label)}</span>` +
+      `<span class="c-units">${fmt(famTotal(f.id))}</span>` +
+      `<span class="c-unit-lbl">≈ ${fmt(Math.round(famDays(f)))} j</span>`));
+  });
+}
+
+function renderSrTable() {
+  document.querySelectorAll('table.sr-only').forEach((t) => t.remove());
+  const cap = DATA.load.capacity || [];
+  const rows = DATA.load.weeks.map((w, i) =>
+    `<tr><th scope="row">S${w.s} (${esc(w.label)})</th>` +
+    DATA.families.map((f) => `<td>${units(f.id)[i] || 0}</td>`).join('') +
+    `<td>${fmt(weekTotal(i, 'days'))}</td><td>${cap[i] !== undefined ? fmt(cap[i]) : '—'}</td></tr>`).join('');
+  document.body.appendChild(el('table', 'sr-only',
+    `<caption>Charge à venir : unités par famille, jours de pose estimés et capacité par semaine</caption>` +
+    `<thead><tr><th scope="col">Semaine</th>` +
+    DATA.families.map((f) => `<th scope="col">${esc(f.label)}</th>`).join('') +
+    `<th scope="col">Jours de pose</th><th scope="col">Capacité (j)</th></tr></thead><tbody>${rows}</tbody>`));
+}
+
+/* ── En-têtes dynamiques ── */
+function renderHeads() {
+  const wk = DATA.week;
+  $('#a-title').textContent = 'Semaine ' + wk.iso;
+  $('#c-title').innerHTML = 'Semaine ' + wk.iso + ' &amp; la suite';
+  const todayIdx = wk.days.findIndex((d) => d.today);
+  const activeTeams = wk.rows.filter((r) =>
+    r.bars.some((b) => b.kind === 'job' && todayIdx >= b.d && todayIdx < b.d + b.len)).length;
+  $('#a-sub').textContent = wk.label + (todayIdx >= 0 ? ` · aujourd’hui : ${activeTeams} équipe${activeTeams > 1 ? 's' : ''} en pose` : '');
+
+  const ratio = wk.capacityDays > 0 ? wk.poseDays / wk.capacityDays : 0;
+  const [color, word] = ratio > 1.02 ? ['var(--crit)', 'surcharge']
+    : ratio >= 0.85 ? ['var(--warn)', 'semaine pleine'] : ['var(--good)', 'marge disponible'];
+  $('#a-cap').innerHTML = `<span class="dot" style="background:${color}"></span>` +
+    `Pose : <b>${fmt(wk.poseDays)} j</b> / capacité ${fmt(wk.capacityDays)} j — ${word}` +
+    (wk.savDays ? ` · SAV : ${fmt(wk.savDays)} j` : '');
+
+  const ws = DATA.load.weeks;
+  const H = ws.length;
+  $('#b-sub').textContent = `${H} prochaines semaines · S${ws[0].s} → S${ws[H - 1].s}`;
+  $('#b-tiles-label').textContent = `À poser sur les ${H} prochaines semaines`;
+  $('#chart-c-sub').textContent = 'Jours de pose par semaine, face à la capacité de montage';
+
+  const sync = document.querySelectorAll('.js-sync');
+  const demo = DATA.meta.source === 'demo';
+  const at = new Date(DATA.meta.generatedAt);
+  const atTxt = at.toLocaleTimeString('fr-CH', { hour: '2-digit', minute: '2-digit' });
+  sync.forEach((n) => {
+    n.classList.toggle('demo', demo);
+    n.querySelector('.js-sync-text').textContent = demo
+      ? 'Démo — données fictives' : `Odoo · synchronisé à ${atTxt}`;
+  });
+
+  const banner = $('#banner');
+  banner.classList.toggle('show', Boolean(DATA.meta.warning));
+  $('#banner-text').textContent = DATA.meta.warning || '';
+
+  const note = $('#chart-b-note');
+  if (DATA.load.unplanned && DATA.load.unplanned.note) {
+    note.hidden = false;
+    note.querySelector('span:last-child').textContent =
+      DATA.load.unplanned.note + ' — non comptées dans le graphique';
+  } else {
+    note.hidden = true;
+  }
+}
+
+/* ── Rendu complet ── */
+function drawChartB() {
+  renderChart('#chart-b', '#tt-b', { mode: chartMode });
+  $('#chart-b-sub').textContent = chartSummary(chartMode);
+  $('#mode-units').setAttribute('aria-pressed', String(chartMode === 'units'));
+  $('#mode-days').setAttribute('aria-pressed', String(chartMode === 'days'));
+}
+
+function renderAll() {
+  famById = new Map([
+    ...DATA.families.map((f) => [f.id, f]),
+    ['sav', EXTRA.sav], ['off', EXTRA.off],
+  ]);
+  renderHeads();
+  renderGantt($('#gantt-a'), false);
+  renderGantt($('#gantt-c'), true);
+  renderLegend($('#legend-a'));
+  renderTiles($('#tiles-b'));
+  renderNext($('#next-b'));
+  renderCounts($('#counts-c'));
+  drawChartB();
+  renderChart('#chart-c', '#tt-c', { mode: 'days', mini: true });
+  renderSrTable();
+}
+
+/* ── Navigation tactile, retour auto, rotation ── */
+const VIEWS = ['a', 'b', 'c'];
+function show(v) {
+  currentView = v;
+  VIEWS.forEach((id) => $('#view-' + id).classList.toggle('active', id === v));
+  document.querySelectorAll('.touch-nav button').forEach((b) =>
+    b.setAttribute('aria-selected', String(b.dataset.view === v)));
+}
+
+let idleTimer = null, rotTimer = null;
+function screenCfg() { return (DATA && DATA.meta.screen) || { defaultView: 'a', idleReturnSeconds: 120, rotationSeconds: 0 }; }
+
+function startRotation() {
+  const { rotationSeconds } = screenCfg();
+  if (!rotationSeconds) return;
+  clearInterval(rotTimer);
+  rotTimer = setInterval(() => {
+    show(VIEWS[(VIEWS.indexOf(currentView) + 1) % VIEWS.length]);
+  }, rotationSeconds * 1000);
+}
+
+function onInteraction() {
+  clearInterval(rotTimer);
+  clearTimeout(idleTimer);
+  const { idleReturnSeconds, defaultView } = screenCfg();
+  if (idleReturnSeconds > 0) {
+    idleTimer = setTimeout(() => { show(defaultView || 'a'); startRotation(); }, idleReturnSeconds * 1000);
+  }
+}
+['pointerdown', 'touchstart', 'keydown'].forEach((evt) =>
+  document.addEventListener(evt, onInteraction, { passive: true }));
+
+document.querySelectorAll('.touch-nav button').forEach((b) =>
+  b.addEventListener('click', () => show(b.dataset.view)));
+$('#mode-units').addEventListener('click', () => { chartMode = 'units'; drawChartB(); });
+$('#mode-days').addEventListener('click', () => { chartMode = 'days'; drawChartB(); });
+
+/* ── Horloge ── */
+function tick() {
+  const now = new Date();
+  const time = now.toLocaleTimeString('fr-CH', { hour: '2-digit', minute: '2-digit' });
+  const date = now.toLocaleDateString('fr-CH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  document.querySelectorAll('.js-clock').forEach((n) => { n.textContent = time; });
+  document.querySelectorAll('.js-date').forEach((n) => { n.textContent = date; });
+}
+
+/* ── Chargement des données : API du serveur, sinon démo embarquée ── */
+function demoData() {
+  return {
+    meta: {
+      source: 'demo', generatedAt: new Date().toISOString(), odooVersion: null, warning: null,
+      screen: { defaultView: 'a', idleReturnSeconds: 120, rotationSeconds: 0 },
+    },
+    ...structuredClone(DEMO),
+  };
+}
+
+async function fetchData() {
+  try {
+    const r = await fetch('/api/dashboard', { cache: 'no-store' });
+    if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) throw new Error();
+    const j = await r.json();
+    if (!j || !j.week || !j.load) throw new Error();
+    fetchFails = 0;
+    return j;
+  } catch {
+    fetchFails++;
+    return null;
+  }
+}
+
+async function boot() {
+  DATA = (await fetchData()) || demoData();
+  renderAll();
+  show(screenCfg().defaultView || 'a');
+  onInteraction();
+  startRotation();
+  setInterval(async () => {
+    const fresh = await fetchData();
+    if (fresh) {
+      DATA = fresh;
+      renderAll();
+    } else if (DATA.meta.source === 'odoo' && fetchFails >= 3) {
+      $('#banner').classList.add('show');
+      $('#banner-text').textContent = 'Connexion au serveur perdue — affichage des dernières données reçues';
+    }
+  }, 60000);
+}
+
+tick();
+setInterval(tick, 15000);
+boot();
+</script>
+</body>
+</html>
