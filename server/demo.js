@@ -1,5 +1,7 @@
 'use strict';
 
+const { summarize } = require('./cagnotte');
+
 /**
  * Données de démonstration — mêmes structures que collect.js.
  * Une copie est embarquée dans public/index.html (constante DEMO) pour que la
@@ -83,6 +85,25 @@ const FIXTURE = {
       { s: 'S45', t: 'Halle Rossier SA — Payerne', q: '2 portes de garage', fams: ['gar'] },
     ],
     unplanned: { note: '3 commandes sans date de pose', byFam: { fen: 9, sto: 6, vol: 0, ver: 0, per: 1, mou: 4, gar: 0 } },
+  },
+  cagnotte: {
+    currency: 'CHF',
+    ...summarize({
+      credits: [1150, 1220, 1400, 1350, 1280, 1420, 1180, 1250, 0, 0, 0, 0],
+      debits: [220, 540, 1950, 760, 310, 420, 95, 680, 0, 0, 0, 0],
+      monthNow: 7,
+      objectifAnnuel: 15000,
+      personnes: 12,
+    }),
+    events: [
+      { d: '26 août', label: 'Retour chantier — joint de véranda refait', amount: 540 },
+      { d: '19 août', label: 'Store recommandé — erreur de mesure', amount: 380 },
+      { d: '12 août', label: 'Déplacement à vide — matériel oublié au dépôt', amount: 120 },
+      { d: '30 juil.', label: 'Coulisses de volets recommandées — mauvaise couleur', amount: 265 },
+      { d: '8 juil.', label: 'Retour chantier — réglage pergola', amount: 95 },
+    ],
+    tauxPourcentCA: 0.5,
+    afficherMontants: true,
   },
 };
 

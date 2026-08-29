@@ -1,0 +1,9 @@
+{
+  "_doc": "Cagnotte d'équipe : alimentée par un pourcentage du CA facturé (factures clients validées, avoirs déduits), réduite par les coûts imputés au compte analytique du projet « erreurs » (heures des retours, achats/frais refaits). Une ligne analytique POSITIVE sur ce compte crédite la cagnotte (idée adoptée, coup de main). Le solde restant est partagé en fin d'année entre `personnes`. `afficherMontants: false` masque les CHF à l'écran (affichage en % de l'objectif uniquement). La vue Cagnotte est accessible au toucher et ne fait pas partie de la rotation automatique.",
+  "active": true,
+  "tauxPourcentCA": 0.5,
+  "objectifAnnuel": 15000,
+  "personnes": 12,
+  "compteAnalytique": "Retours & erreurs internes",
+  "afficherMontants": true
+}

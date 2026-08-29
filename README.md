@@ -77,6 +77,46 @@ d'avertissement.
   rotation automatique (`rotationSeconds`, 0 = désactivée), horizon en
   semaines.
 
+## Cagnotte d'équipe
+
+Intéressement collectif : une marge complémentaire sur les ventes alimente un
+pot commun, les coûts d'erreurs évitables (retours chantier, temps perdu,
+achats/frais refaits) le réduisent, et le solde est partagé entre tout le
+monde en fin d'année. Aucune punition individuelle : le pot est collectif, et
+l'écran affiche les imputations **par cause, jamais par personne**.
+
+La vue « Cagnotte » s'ouvre par le bouton tactile (elle ne fait pas partie de
+la rotation automatique, les visiteurs de passage ne la voient donc pas) :
+solde, alimentation et erreurs du mois par mois, solde cumulé avec projection
+de fin d'année, part estimée par personne, dernières imputations.
+
+### Mise en place côté Odoo (sans module custom)
+
+1. Activer la **comptabilité analytique** (Paramètres → Comptabilité).
+2. Créer un projet **« Retours & erreurs internes »** — son compte analytique
+   est créé automatiquement et sert de réceptacle unique aux débits :
+   - les **heures** des retours chantier s'y pointent (feuilles de temps sur
+     une tâche de ce projet) ;
+   - les **achats, frais et factures fournisseurs refaits** reçoivent ce
+     compte dans leur distribution analytique ;
+   - un **forfait** décidé en réunion se saisit comme ligne analytique
+     manuelle négative.
+3. Nommer chaque ligne **par la cause** (« Retour chantier — erreur de
+   mesure »), jamais par le collaborateur : c'est ce libellé qui s'affiche.
+4. Bonus : une ligne analytique **positive** sur ce compte crédite la cagnotte
+   (idée adoptée, geste remarquable).
+
+Les crédits sont calculés automatiquement : `tauxPourcentCA` % de chaque
+facture client validée (avoirs déduits). Réglages dans
+**`config/cagnotte.json`** : taux, objectif annuel, nombre de personnes pour
+la part estimée, nom du compte analytique, `afficherMontants` (false = l'écran
+ne montre que des % de l'objectif, aucun CHF), `active` (false = la vue
+disparaît).
+
+> À faire valider par votre fiduciaire : la cagnotte doit rester une
+> gratification qui s'ajoute au salaire (art. 322d CO), jamais une retenue —
+> le règlement écrit et sa formulation comptent.
+
 ## Le mini-PC de l'écran
 
 Lancer un navigateur en mode kiosque sur l'URL du serveur, par exemple :

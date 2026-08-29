@@ -2,6 +2,7 @@
 
 const W = require('./weeks');
 const { buildMatcher, buildSavDetector, isDoneStage, norm } = require('./mapping');
+const { collectCagnotte } = require('./cagnotte');
 
 const idOf = (m2o) => (Array.isArray(m2o) ? m2o[0] : null);
 const nameOf = (m2o) => (Array.isArray(m2o) ? String(m2o[1] || '') : '');
@@ -330,6 +331,12 @@ async function collect(odoo, cfg) {
 
   const week = await collectWeek(odoo, cfg, ctx);
   const load = await collectLoad(odoo, cfg, ctx);
+  let cagnotte = null;
+  try {
+    cagnotte = await collectCagnotte(odoo, cfg, ctx);
+  } catch (e) {
+    ctx.warnings.push('cagnotte illisible (' + e.message + ')');
+  }
 
   return {
     meta: {
@@ -347,6 +354,7 @@ async function collect(odoo, cfg) {
       ({ id, label, color, ink, daysPerUnit })),
     week,
     load,
+    cagnotte,
   };
 }
 

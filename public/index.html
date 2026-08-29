@@ -219,6 +219,15 @@
   .next-dots { display: flex; gap: 4px; flex-shrink: 0; }
   .next-dots span { width: 9px; height: 9px; border-radius: 3px; }
 
+  /* ── Cagnotte ───────────────────────────────────────────────────────── */
+  .tiles-cag { grid-template-columns: 1.5fr 1fr 1fr 1.4fr; }
+  @media (max-width: 980px) { .tiles-cag { grid-template-columns: 1fr 1fr; } }
+  .tile.hero .t-value { font-size: clamp(40px, 3.4vw, 54px); }
+  .legend-cag { padding: 4px 0 0; margin: 0; }
+  .legend-cag .l-line { width: 16px; height: 3px; border-radius: 2px; flex-shrink: 0; }
+  .ev-amount { flex-shrink: 0; font-family: var(--font-disp); font-weight: 700; font-size: 17px; color: var(--ink-2); }
+  .ev-title { white-space: normal; }
+
   /* ── Vue combinée ───────────────────────────────────────────────────── */
   .c-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; align-items: start; }
   .c-right { display: grid; gap: 14px; }
@@ -355,12 +364,51 @@
       </div>
     </div>
   </section>
+
+  <!-- ═══ Vue D · Cagnotte d'équipe (hors rotation, ouverte au toucher) ═══ -->
+  <section class="view" id="view-d">
+    <div class="tv-head">
+      <div>
+        <p class="eyebrow">Cagnotte d’équipe · marge complémentaire − coûts d’erreurs</p>
+        <h1 class="tv-title">Cagnotte</h1>
+        <p class="tv-sub" id="d-sub"></p>
+      </div>
+      <div class="tv-meta">
+        <div class="clock js-clock">–:–</div>
+        <div class="today-date js-date"></div>
+        <div class="sync js-sync"><span class="dot"></span><span class="js-sync-text">…</span></div>
+      </div>
+    </div>
+
+    <div class="tiles tiles-cag" id="tiles-d"></div>
+
+    <div class="b-grid">
+      <div class="card chart-card">
+        <div class="chart-head">
+          <div>
+            <h2 class="chart-title">Évolution sur l’année</h2>
+            <p class="chart-sub">Ce qui rentre, ce qui sort, et où on en est — projection au rythme actuel</p>
+          </div>
+          <div class="legend legend-cag" id="legend-d"></div>
+        </div>
+        <div id="chart-d"></div>
+        <div class="viz-tooltip" id="tt-d" aria-hidden="true"></div>
+      </div>
+
+      <div class="card next-card">
+        <h2 class="chart-title" style="margin-bottom:4px;">Dernières imputations</h2>
+        <div id="events-d"></div>
+        <p class="chart-note" style="margin:10px 0 8px;">Par cause, jamais par personne — on corrige le système, pas les gens.</p>
+      </div>
+    </div>
+  </section>
 </main>
 
 <nav class="touch-nav" aria-label="Choix de la vue">
   <button data-view="a" aria-selected="true">Semaine</button>
   <button data-view="b" aria-selected="false">Charge</button>
   <button data-view="c" aria-selected="false">Ensemble</button>
+  <button data-view="d" id="nav-d" aria-selected="false" hidden>Cagnotte</button>
 </nav>
 
 <script>
@@ -445,6 +493,29 @@ const DEMO = {
       { s: 'S45', t: 'Halle Rossier SA — Payerne', q: '2 portes de garage', fams: ['gar'] },
     ],
     unplanned: { note: '3 commandes sans date de pose', byFam: { fen: 9, sto: 6, vol: 0, ver: 0, per: 1, mou: 4, gar: 0 } },
+  },
+  cagnotte: {
+    currency: 'CHF',
+    credits: [1150, 1220, 1400, 1350, 1280, 1420, 1180, 1250, 0, 0, 0, 0],
+    debits: [220, 540, 1950, 760, 310, 420, 95, 680, 0, 0, 0, 0],
+    cumul: [930, 1610, 1060, 1650, 2620, 3620, 4705, 5275, null, null, null, null],
+    monthsElapsed: 8,
+    ytdCredits: 10250,
+    ytdDebits: 4975,
+    solde: 5275,
+    objectifAnnuel: 15000,
+    personnes: 12,
+    projectionFinAnnee: 7913,
+    partParPersonne: 659,
+    events: [
+      { d: '26 août', label: 'Retour chantier — joint de véranda refait', amount: 540 },
+      { d: '19 août', label: 'Store recommandé — erreur de mesure', amount: 380 },
+      { d: '12 août', label: 'Déplacement à vide — matériel oublié au dépôt', amount: 120 },
+      { d: '30 juil.', label: 'Coulisses de volets recommandées — mauvaise couleur', amount: 265 },
+      { d: '8 juil.', label: 'Retour chantier — réglage pergola', amount: 95 },
+    ],
+    tauxPourcentCA: 0.5,
+    afficherMontants: true,
   },
 };
 
@@ -741,6 +812,166 @@ function renderSrTable() {
     `<th scope="col">Jours de pose</th><th scope="col">Capacité (j)</th></tr></thead><tbody>${rows}</tbody>`));
 }
 
+/* ── Cagnotte d'équipe (vue D) ── */
+const MONTHS_CAG = ['JANV.', 'FÉVR.', 'MARS', 'AVR.', 'MAI', 'JUIN', 'JUIL.', 'AOÛT', 'SEPT.', 'OCT.', 'NOV.', 'DÉC.'];
+const chf = (v) => 'CHF ' + Math.round(v).toLocaleString('fr-CH');
+
+function renderCagnotte() {
+  const c = DATA.cagnotte;
+  $('#nav-d').hidden = !c;
+  document.querySelectorAll('table.sr-cag').forEach((t) => t.remove());
+  if (!c) { if (currentView === 'd') show(screenCfg().defaultView || 'a'); return; }
+  const showM = c.afficherMontants !== false;
+  const money = (v) => (showM ? chf(v) : '···');
+  const pctObj = c.objectifAnnuel ? Math.round(c.solde / c.objectifAnnuel * 100) : null;
+
+  $('#d-sub').textContent = `Alimentée par ${c.tauxPourcentCA.toLocaleString('fr-CH')} % du CA facturé · ` +
+    `réduite par les coûts d’erreurs évitables · le solde est partagé en fin d’année`;
+
+  const tiles = $('#tiles-d');
+  tiles.innerHTML = '';
+  const soldeValue = showM ? chf(c.solde) : (pctObj !== null ? pctObj + ' %' : '—');
+  const soldeSub = showM
+    ? (pctObj !== null ? `${pctObj} % de l’objectif annuel (${chf(c.objectifAnnuel)})` : `${c.monthsElapsed} mois d’activité`)
+    : 'de l’objectif annuel';
+  tiles.appendChild(el('div', 'tile hero',
+    `<div class="t-label">Solde actuel</div><div class="t-value">${soldeValue}</div>` +
+    `<div class="t-days">${soldeSub}</div>`));
+  tiles.appendChild(el('div', 'tile',
+    `<div class="t-label">Alimenté depuis janvier</div><div class="t-value">${money(c.ytdCredits)}</div>` +
+    `<div class="t-days">${c.tauxPourcentCA.toLocaleString('fr-CH')} % des factures clients</div>`));
+  tiles.appendChild(el('div', 'tile',
+    `<div class="t-label">Erreurs imputées</div><div class="t-value">${money(c.ytdDebits)}</div>` +
+    `<div class="t-days">sur ${c.monthsElapsed} mois — détail ci-contre</div>`));
+  tiles.appendChild(el('div', 'tile',
+    `<div class="t-label">Part estimée par personne</div>` +
+    `<div class="t-value">${c.partParPersonne !== null && showM ? '≈ ' + chf(c.partParPersonne) : '—'}</div>` +
+    `<div class="t-days">à fin d’année, ${c.personnes || '—'} personnes, au rythme actuel</div>`));
+
+  $('#legend-d').innerHTML =
+    `<span class="l-item"><span class="l-swatch" style="background:#3987e5"></span>Alimentation</span>` +
+    `<span class="l-item"><span class="l-swatch" style="background:#d95926"></span>Erreurs imputées</span>` +
+    `<span class="l-item"><span class="l-line" style="background:#199e70"></span>Solde cumulé</span>`;
+
+  renderCagnotteChart(c, showM);
+
+  const ev = $('#events-d');
+  ev.innerHTML = '';
+  if (!c.events.length) ev.appendChild(el('p', 'chart-sub', 'Aucune imputation — la cagnotte grandit.'));
+  c.events.forEach((e) => {
+    ev.appendChild(el('div', 'next-row',
+      `<span class="next-week">${esc(e.d)}</span>` +
+      `<span class="next-main"><span class="next-title ev-title">${esc(e.label)}</span></span>` +
+      `<span class="ev-amount">${showM ? '− ' + chf(e.amount) : '···'}</span>`));
+  });
+
+  const rows = MONTHS_CAG.map((m, i) =>
+    `<tr><th scope="row">${m}</th><td>${c.credits[i]}</td><td>${c.debits[i]}</td>` +
+    `<td>${c.cumul[i] === null ? '—' : c.cumul[i]}</td></tr>`).join('');
+  document.body.appendChild(el('table', 'sr-only sr-cag',
+    `<caption>Cagnotte d’équipe par mois (CHF) : alimentation, erreurs imputées, solde cumulé</caption>` +
+    `<thead><tr><th scope="col">Mois</th><th scope="col">Alimentation</th>` +
+    `<th scope="col">Erreurs</th><th scope="col">Solde cumulé</th></tr></thead><tbody>${rows}</tbody>`));
+}
+
+function renderCagnotteChart(c, showM) {
+  const host = $('#chart-d'), tt = $('#tt-d');
+  const W_ = 980, H_ = 360, L = showM ? 64 : 20, R = 108, T = 26, B = 40;
+  const n = 12;
+  const band = (W_ - L - R) / n;
+  const realCumul = c.cumul.filter((v) => v !== null);
+  const maxUp = Math.max(...c.credits, ...realCumul, c.projectionFinAnnee || 0, 1);
+  const maxDown = Math.max(...c.debits, 0);
+  const step = [200, 500, 1000, 2000, 5000, 10000].find((s) => (maxUp + maxDown) / s <= 7) || 20000;
+  const topU = Math.ceil(maxUp / step) * step;
+  const topD = maxDown > 0 ? Math.ceil(maxDown / step) * step : 0;
+  const k = (H_ - T - B) / (topU + topD);
+  const y0 = T + topU * k;
+  const baseBottom = H_ - B;
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W_} ${H_}`);
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'Cagnotte par mois : alimentation, erreurs imputées et solde cumulé');
+  const add = (name, attrs, text) => {
+    const nd = document.createElementNS(NS, name);
+    for (const a in attrs) nd.setAttribute(a, attrs[a]);
+    if (text !== undefined) nd.textContent = text;
+    svg.appendChild(nd);
+    return nd;
+  };
+
+  for (let v = -topD; v <= topU; v += step) {
+    const y = y0 - v * k;
+    if (v !== 0) add('line', { x1: L, x2: W_ - R + 40, y1: y, y2: y, stroke: '#2c2c2a', 'stroke-width': 1 });
+    if (showM) add('text', { x: L - 7, y: y + 4, 'text-anchor': 'end', 'font-size': 11.5, fill: '#898781' },
+      v.toLocaleString('fr-CH'));
+  }
+  add('line', { x1: L, x2: W_ - R + 40, y1: y0, y2: y0, stroke: '#383835', 'stroke-width': 1.2 });
+
+  const bw = Math.min(11, band * 0.18);
+  const roundedBar = (x, y, h, up, fill) => {
+    if (h <= 0.5) return;
+    const rr = Math.min(3, h / 2, bw / 2);
+    const d = up
+      ? `M ${x} ${y + rr} a ${rr} ${rr} 0 0 1 ${rr} ${-rr} h ${bw - 2 * rr} a ${rr} ${rr} 0 0 1 ${rr} ${rr} v ${h - rr} h ${-bw} z`
+      : `M ${x} ${y} h ${bw} v ${h - rr} a ${rr} ${rr} 0 0 1 ${-rr} ${rr} h ${-(bw - 2 * rr)} a ${rr} ${rr} 0 0 1 ${-rr} ${-rr} z`;
+    add('path', { d, fill, class: 'seg' });
+  };
+
+  for (let i = 0; i < c.monthsElapsed; i++) {
+    const cx = L + band * i + band / 2;
+    roundedBar(cx - bw - 1.5, y0 - c.credits[i] * k, c.credits[i] * k, true, '#3987e5');
+    roundedBar(cx + 1.5, y0, c.debits[i] * k, false, '#d95926');
+  }
+
+  let d = '';
+  let lastX = 0, lastY = y0;
+  for (let i = 0; i < c.monthsElapsed; i++) {
+    const cx = L + band * i + band / 2;
+    const y = y0 - c.cumul[i] * k;
+    d += (i === 0 ? `M ${cx} ${y}` : ` L ${cx} ${y}`);
+    lastX = cx; lastY = y;
+  }
+  add('path', { d, fill: 'none', stroke: '#199e70', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+
+  if (c.projectionFinAnnee !== null && c.monthsElapsed < 12) {
+    const px = L + band * 11 + band / 2;
+    const py = y0 - c.projectionFinAnnee * k;
+    add('line', { x1: lastX, y1: lastY, x2: px, y2: py, stroke: '#199e70', 'stroke-width': 2,
+      'stroke-dasharray': '5 6', opacity: .55 });
+    add('circle', { cx: px, cy: py, r: 4, fill: '#1a1a19', stroke: '#199e70', 'stroke-width': 2 });
+    if (showM) add('text', { x: px + 9, y: py + 4, 'font-size': 12, fill: '#898781' }, '≈ ' + chf(c.projectionFinAnnee));
+  }
+  add('circle', { cx: lastX, cy: lastY, r: 4.5, fill: '#199e70', stroke: '#1a1a19', 'stroke-width': 2 });
+  if (showM) add('text', { x: lastX + 9, y: lastY - 8, 'font-size': 12.5, 'font-weight': 600, fill: '#c3c2b7' }, chf(c.solde));
+
+  MONTHS_CAG.forEach((m, i) => {
+    add('text', { x: L + band * i + band / 2, y: baseBottom + 18, 'text-anchor': 'middle',
+      'font-family': "'Barlow Condensed', sans-serif", 'font-weight': 600, 'font-size': 11.5,
+      fill: i < c.monthsElapsed ? '#c3c2b7' : '#898781' }, m);
+  });
+
+  for (let i = 0; i < c.monthsElapsed; i++) {
+    const hover = add('rect', { x: L + band * i, y: T, width: band, height: H_ - T - B, fill: 'transparent' });
+    hover.addEventListener('mousemove', (e) => {
+      const r = host.closest('.chart-card').getBoundingClientRect();
+      tt.style.display = 'block';
+      tt.innerHTML = `<b>${MONTHS_CAG[i]}</b>` + (showM
+        ? `<br>Alimentation : ${chf(c.credits[i])}<br>Erreurs : ${chf(c.debits[i])}` +
+          `<br><span class="tt-muted">Solde cumulé : ${chf(c.cumul[i])}</span>`
+        : '');
+      tt.style.left = Math.min(e.clientX - r.left + 16, r.width - 230) + 'px';
+      tt.style.top = (e.clientY - r.top + 14) + 'px';
+    });
+    hover.addEventListener('mouseleave', () => { tt.style.display = 'none'; });
+  }
+
+  host.innerHTML = '';
+  host.appendChild(svg);
+}
+
 /* ── En-têtes dynamiques ── */
 function renderHeads() {
   const wk = DATA.week;
@@ -811,11 +1042,14 @@ function renderAll() {
   drawChartB();
   renderChart('#chart-c', '#tt-c', { mode: 'days', mini: true });
   renderSrTable();
+  renderCagnotte();
 }
 
 /* ── Navigation tactile, retour auto, rotation ── */
-const VIEWS = ['a', 'b', 'c'];
+const VIEWS = ['a', 'b', 'c', 'd'];
+const ROTATION = ['a', 'b', 'c']; // la cagnotte ne tourne pas en boucle : elle s'ouvre au toucher
 function show(v) {
+  if (v === 'd' && !(DATA && DATA.cagnotte)) v = 'a';
   currentView = v;
   VIEWS.forEach((id) => $('#view-' + id).classList.toggle('active', id === v));
   document.querySelectorAll('.touch-nav button').forEach((b) =>
@@ -830,7 +1064,7 @@ function startRotation() {
   if (!rotationSeconds) return;
   clearInterval(rotTimer);
   rotTimer = setInterval(() => {
-    show(VIEWS[(VIEWS.indexOf(currentView) + 1) % VIEWS.length]);
+    show(ROTATION[(ROTATION.indexOf(currentView) + 1) % ROTATION.length]);
   }, rotationSeconds * 1000);
 }
 

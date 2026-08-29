@@ -22,6 +22,7 @@ const cfg = {
   familles: readJson(path.join(ROOT, 'config', 'familles.json')),
   capacite: readJson(path.join(ROOT, 'config', 'capacite.json')),
   ecran: readJson(path.join(ROOT, 'config', 'ecran.json')),
+  cagnotte: readJson(path.join(ROOT, 'config', 'cagnotte.json')),
 };
 const screen = {
   defaultView: cfg.ecran.defaultView || 'a',
