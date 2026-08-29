@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charte de la Cagnotte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<style>
+  /* ── Document papier — monde visuel unique, pensé pour l'impression A4 ── */
+  :root {
+    --ground: #e9e7e0;
+    --paper: #fdfcf9;
+    --ink: #1c1b17;
+    --ink-2: #575347;
+    --ink-3: #8b8776;
+    --hairline: #ddd9cc;
+    --green: #0e7a4e;      /* le positif, la cagnotte */
+    --orange: #bf4a1e;     /* ce qui coûte */
+    --font-ui: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-disp: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: light; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+
+  .toolbar {
+    max-width: 840px; margin: 0 auto; padding: 14px 18px 0;
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  .toolbar button {
+    font-family: var(--font-ui); font-size: 13.5px; font-weight: 600;
+    background: var(--ink); color: var(--paper); border: 0; border-radius: 8px;
+    padding: 8px 14px; cursor: pointer;
+  }
+  .toolbar span { font-size: 13px; color: var(--ink-2); }
+
+  .sheet {
+    max-width: 840px; margin: 12px auto 48px; padding: 34px 42px 30px;
+    background: var(--paper);
+    border: 1px solid var(--hairline);
+    box-shadow: 0 2px 14px rgba(28, 27, 23, .08);
+  }
+
+  header.doc { border-bottom: 2px solid var(--ink); padding-bottom: 12px; margin-bottom: 14px; }
+  .eyebrow {
+    font-family: var(--font-disp); font-weight: 600; font-size: 13px;
+    letter-spacing: .18em; text-transform: uppercase; color: var(--green);
+    margin: 0 0 2px;
+  }
+  h1 {
+    font-family: var(--font-disp); font-weight: 700; font-size: 40px;
+    line-height: 1; margin: 0; letter-spacing: .01em; text-wrap: balance;
+  }
+  .season {
+    margin: 8px 0 0; font-size: 13.5px; color: var(--ink-2);
+  }
+
+  h2 {
+    font-family: var(--font-disp); font-weight: 700; font-size: 17.5px;
+    letter-spacing: .07em; text-transform: uppercase; margin: 0 0 6px;
+  }
+  h2 .h-accent { color: var(--green); }
+  p { margin: 0 0 8px; }
+
+  .blank {
+    display: inline-block; min-width: 58px; border-bottom: 1.5px solid var(--ink);
+    height: 1em; vertical-align: baseline;
+  }
+  .blank.w { min-width: 96px; }
+
+  .intro-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; margin-bottom: 16px; }
+  .reperes {
+    border: 1.5px solid var(--ink); border-radius: 10px; padding: 12px 14px 8px;
+    font-size: 13px;
+  }
+  .reperes h2 { font-size: 15px; margin-bottom: 4px; }
+  .reperes ul { margin: 0; padding: 0; list-style: none; }
+  .reperes li { padding: 4.5px 0; border-top: 1px solid var(--hairline); line-height: 1.45; }
+  .reperes li:first-child { border-top: 0; }
+  .reperes .r-note { font-size: 11.5px; color: var(--ink-3); margin: 6px 0 2px; }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 16px; }
+  .impute h2 { color: var(--orange); }
+  .impute-non h2 { color: var(--green); }
+  .cols ul { margin: 0; padding-left: 17px; }
+  .cols li { margin: 0 0 5px; }
+  .cols .lead-in { font-size: 12.5px; color: var(--ink-2); margin-bottom: 6px; }
+
+  .rules { margin-bottom: 16px; }
+  .rules ol { margin: 0; padding: 0; list-style: none; counter-reset: regle; }
+  .rules li {
+    counter-increment: regle;
+    display: grid; grid-template-columns: 30px 1fr; gap: 10px;
+    padding: 7px 0; border-top: 1px solid var(--hairline);
+  }
+  .rules li::before {
+    content: counter(regle);
+    font-family: var(--font-disp); font-weight: 700; font-size: 21px;
+    color: var(--green); line-height: 1.1;
+  }
+  .rules li b { font-weight: 700; }
+
+  .duo { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; margin-bottom: 18px; }
+  .legal { font-size: 11.5px; color: var(--ink-3); margin-top: 6px; }
+
+  .sign { border-top: 2px solid var(--ink); padding-top: 10px; }
+  .sign p { font-size: 13.5px; }
+  .sign-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px 18px; margin: 10px 0 24px;
+  }
+  .sign-cell { border-bottom: 1px solid var(--ink); height: 42px; position: relative; }
+  .sign-cell span {
+    position: absolute; bottom: -16px; left: 0;
+    font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3);
+  }
+
+  footer.doc {
+    margin-top: 18px; padding-top: 8px; border-top: 1px solid var(--hairline);
+    font-size: 11px; color: var(--ink-3); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+
+  @media (max-width: 680px) {
+    .sheet { padding: 22px 18px; margin: 10px 8px 30px; }
+    .intro-grid, .cols, .duo { grid-template-columns: 1fr; }
+    .sign-grid { grid-template-columns: 1fr 1fr; }
+    h1 { font-size: 32px; }
+  }
+
+  @page { size: A4; margin: 8mm 10mm; }
+  @media print {
+    body { background: #ffffff; font-size: 8.8pt; line-height: 1.3; }
+    .toolbar { display: none; }
+    .sheet {
+      max-width: none; margin: 0; padding: 0;
+      border: 0; box-shadow: none; background: #ffffff;
+    }
+    p { margin-bottom: 4pt; }
+    h1 { font-size: 21pt; }
+    h2 { font-size: 10.5pt; margin-bottom: 3pt; }
+    header.doc { padding-bottom: 6px; margin-bottom: 8px; }
+    .season { margin-top: 4px; }
+    .intro-grid { gap: 14px; margin-bottom: 8px; }
+    .reperes { font-size: 7.9pt; padding: 8px 10px 4px; }
+    .reperes h2 { font-size: 9pt; }
+    .reperes li { padding: 3px 0; }
+    .cols { gap: 14px; margin-bottom: 8px; }
+    .cols li { margin-bottom: 2.5px; }
+    .cols .lead-in { margin-bottom: 3px; }
+    .rules { margin-bottom: 8px; }
+    .rules li { padding: 3.5px 0; gap: 8px; grid-template-columns: 20px 1fr; }
+    .rules li::before { font-size: 11.5pt; }
+    .duo { gap: 14px; margin-bottom: 8px; }
+    .legal { font-size: 7.4pt; margin-top: 2px; }
+    .sign { padding-top: 6px; }
+    .sign p { font-size: 8.8pt; margin-bottom: 2pt; }
+    .sign-grid { grid-template-columns: repeat(4, 1fr); gap: 22px 12px; margin: 6px 0 10px; }
+    .sign-cell { height: 24px; }
+    .sign-cell span { font-size: 6.6pt; bottom: -13px; }
+    footer.doc { margin-top: 8px; padding-top: 5px; font-size: 7.4pt; }
+    .intro-grid, .cols, .rules, .duo, .sign, header.doc { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button onclick="window.print()">Imprimer</button>
+  <span>ou Ctrl+P / Cmd+P — les espaces <span class="blank" style="min-width:34px"></span> se remplissent ensemble, en réunion d'équipe.</span>
+</div>
+
+<article class="sheet">
+  <header class="doc">
+    <p class="eyebrow">Notre pot commun · gagné ensemble, protégé ensemble</p>
+    <h1>Charte de la Cagnotte</h1>
+    <p class="season">Saison 1 — à l’essai du <span class="blank w"></span> au <span class="blank w"></span> · bilan à mi-parcours, ajustée ensemble</p>
+  </header>
+
+  <div class="intro-grid">
+    <div>
+      <h2>Le principe</h2>
+      <p>Une marge complémentaire de <span class="blank"></span>&nbsp;% du chiffre d’affaires facturé alimente une
+      cagnotte commune. Les coûts des <b>erreurs évitables</b> la réduisent ; ce qui reste est
+      <b>partagé entre nous tous</b> en fin d’année.</p>
+      <p>Le but n’est pas de payer les erreurs — c’est d’en faire moins. Chaque imputation déclenche
+      la question <b>« pourquoi&nbsp;? »</b> et une action pour que ça ne se reproduise pas.
+      Les chiffres sont visibles en continu sur l’écran du dépôt (vue <b>Cagnotte</b>).</p>
+    </div>
+    <aside class="reperes">
+      <h2>Repères — à compléter</h2>
+      <ul>
+        <li>Marge complémentaire&nbsp;: <span class="blank"></span> % du CA facturé</li>
+        <li>Objectif annuel&nbsp;: CHF <span class="blank w"></span></li>
+        <li>À 50&nbsp;% de l’objectif&nbsp;: repas d’équipe, payé par la cagnotte</li>
+        <li>Idée adoptée&nbsp;: +&nbsp;CHF <span class="blank"></span> à la cagnotte</li>
+        <li>Forfait retour (si coût réel inconnu)&nbsp;: CHF <span class="blank"></span></li>
+      </ul>
+      <p class="r-note">Ces valeurs se règlent dans l’application (config/cagnotte.json).</p>
+    </aside>
+  </div>
+
+  <div class="cols">
+    <section class="impute">
+      <h2>Ce qui s’impute</h2>
+      <p class="lead-in">Au coût réel — heures, achats, déplacements — sinon au forfait.</p>
+      <ul>
+        <li><b>Retour sur chantier évitable</b>&nbsp;: oubli de matériel, travail à refaire de notre fait</li>
+        <li><b>Commande ou achat refait</b>&nbsp;: erreur de mesure, de couleur, de quantité, de sens d’ouverture</li>
+        <li><b>Déplacement à vide</b>&nbsp;: informations manquantes, chantier pas prêt alors qu’on le savait</li>
+        <li><b>Frais à double</b> par manque de coordination entre nous</li>
+      </ul>
+    </section>
+    <section class="impute-non">
+      <h2>Ce qui ne s’impute jamais</h2>
+      <ul>
+        <li>Les aléas <b>client</b>&nbsp;: changement d’avis, absence, accès impossible</li>
+        <li>Les <b>fournisseurs</b>&nbsp;: retards, défauts, erreurs de livraison</li>
+        <li>La <b>météo</b> et les imprévus de chantier</li>
+        <li>La <b>garantie</b> et la casse produit sans faute de pose</li>
+        <li>La <b>première fois</b> qu’un problème inconnu surgit — découvrir n’est pas fauter</li>
+        <li>Tout cas jugé <b>non évitable</b> par l’équipe en réunion</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="rules">
+    <h2>Les <span class="h-accent">5 règles</span> du jeu</h2>
+    <ol>
+      <li><div><b>Par cause, jamais par nom.</b> Une imputation se décrit par sa cause («&nbsp;retour chantier —
+        erreur de mesure&nbsp;»). Les noms sont réservés au positif&nbsp;: idées adoptées, compliments clients,
+        chantiers exemplaires.</div></li>
+      <li><div><b>L’erreur ponctuelle est normale.</b> Elle coûte à la cagnotte, point — pas de blâme, tout le
+        monde en fait. La répétition sans progrès se discute en privé avec la direction&nbsp;: la cagnotte ne
+        remplace pas ces conversations.</div></li>
+      <li><div><b>Cacher une erreur est la seule vraie faute.</b> Annoncée le jour même, une imputation est
+        <b>réduite de moitié</b>&nbsp;: celui qui parle vite protège la cagnotte de tous.</div></li>
+      <li><div><b>On impute ensemble, le lundi.</b> Jamais par une personne seule. En cas de désaccord
+        persistant, on n’impute pas — mais on note la cause et l’action quand même.</div></li>
+      <li><div><b>Chaque imputation produit une action.</b> Cinq minutes de «&nbsp;pourquoi&nbsp;», une décision
+        (checklist, photo avant commande, contrôle chargement, binôme), un responsable. C’est l’action qui a
+        de la valeur, pas le débit.</div></li>
+    </ol>
+  </section>
+
+  <div class="duo">
+    <section>
+      <h2>Le partage</h2>
+      <p>Le solde au 31 décembre est partagé entre <b>toutes les personnes de l’entreprise</b> — bureau,
+      atelier et pose — en parts égales, au prorata du taux d’activité et des mois travaillés dans l’année,
+      versé avec le premier salaire de l’année suivante.</p>
+      <p class="legal">La cagnotte est une gratification volontaire qui s’ajoute au salaire (art. 322d CO)&nbsp;:
+      elle ne retient rien sur les salaires, son montant n’est pas garanti et dépend du solde réel.</p>
+    </section>
+    <section>
+      <h2>On essaie, on ajuste</h2>
+      <p>Cette charte s’applique à l’essai pendant 6 mois. Bilan à mi-parcours et à la fin&nbsp;:
+      on garde, on adapte ou on arrête — <b>ensemble</b>. Toute modification des règles se décide
+      en réunion d’équipe, pas ailleurs.</p>
+    </section>
+  </div>
+
+  <section class="sign">
+    <p>Discutée et acceptée par l’équipe le <span class="blank w"></span></p>
+    <div class="sign-grid">
+      <div class="sign-cell"><span>Prénom, nom &amp; signature</span></div>
+      <div class="sign-cell"><span>Prénom, nom &amp; signature</span></div>
+      <div class="sign-cell"><span>Prénom, nom &amp; signature</span></div>
+      <div class="sign-cell"><span>Prénom, nom &amp; signature</span></div>
+      <div class="sign-cell"><span>Prénom, nom &amp; signature</span></div>
+      <div class="sign-cell"><span>Prénom, nom &amp; signature</span></div>
+      <div class="sign-cell"><span>Prénom, nom &amp; signature</span></div>
+      <div class="sign-cell"><span>Prénom, nom &amp; signature</span></div>
+      <div class="sign-cell"><span>Prénom, nom &amp; signature</span></div>
+      <div class="sign-cell"><span>Prénom, nom &amp; signature</span></div>
+      <div class="sign-cell"><span>Prénom, nom &amp; signature</span></div>
+      <div class="sign-cell"><span>Prénom, nom &amp; signature</span></div>
+    </div>
+  </section>
+
+  <footer class="doc">
+    <span>Suivi en continu&nbsp;: écran du dépôt, vue Cagnotte — imputations par cause, jamais par personne.</span>
+    <span>Saison 1 · version du <span class="blank" style="min-width:70px"></span></span>
+  </footer>
+</article>
+
+</body>
+</html>

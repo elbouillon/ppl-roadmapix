@@ -117,6 +117,9 @@ disparaît).
 > gratification qui s'ajoute au salaire (art. 322d CO), jamais une retenue —
 > le règlement écrit et sa formulation comptent.
 
+La charte d'une page à discuter et co-signer avec l'équipe (espaces à
+compléter en réunion, imprimable en A4) : **`docs/charte-cagnotte.html`**.
+
 ## Le mini-PC de l'écran
 
 Lancer un navigateur en mode kiosque sur l'URL du serveur, par exemple :
